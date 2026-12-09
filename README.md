@@ -2,7 +2,7 @@
 
 **MigrationCheck** is an MIT-licensed Windows tool for validating data after a database migration. It compares two tables in different databases, checks SQL results row by row, and reconciles Excel or CSV exports. Supported connection profiles cover Teradata, BigQuery, Amazon Redshift, Snowflake, Azure Synapse dedicated SQL pools, and Databricks.
 
-[Download for Windows](https://github.com/jiejian925/MigrationCheck/releases/latest) · [Project website](https://migrationcheck.vibrantgoldfish3.chatgpt.site/) · [Agent workflows](agent/SKILL.md) · [中文快速上手](QUICKSTART.zh-CN.md)
+[Download for Windows](https://github.com/jiejian925/MigrationCheck/releases/latest) · [Project website](https://migrationcheck.vibrantgoldfish3.chatgpt.site/) · [Agent workflows](agent/SKILL.md)
 
 ## Start
 
@@ -11,8 +11,6 @@
 3. Select **How to use** for the in-app tutorial. Choose a mode, configure both inputs, review the scope, select **Run validation**, and download the Excel report. Save and reload settings with **Save configuration** and **Load configuration**. Re-enter credentials or reselect files when loading a job.
 
 From source, double-click **Launch.bat**. It uses 64-bit Python 3.13 and the Windows Python launcher, creates a local environment, installs pinned packages, and opens the interface. The first dependency installation needs package-index access.
-
-[中文快速上手](QUICKSTART.zh-CN.md)
 
 ## Configure a database connection
 
