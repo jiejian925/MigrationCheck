@@ -1,0 +1,13 @@
+# MigrationCheck
+
+> Open-source cross-database table validation for database migrations. Runs locally on Windows and compares reference tables, fact tables, SQL results, and Excel or CSV exports.
+
+## Project
+- [Source and connection guide](https://github.com/jiejian925/MigrationCheck)
+- [Windows and source downloads](https://github.com/jiejian925/MigrationCheck/releases/latest)
+
+## Agent use
+- [Agent skill](https://github.com/jiejian925/MigrationCheck/blob/main/agent/SKILL.md)
+- [Workflow reference](https://github.com/jiejian925/MigrationCheck/blob/main/agent/workflows.md)
+
+Offline checks use synthetic data. Live database sign-in and native behavior require independent verification.

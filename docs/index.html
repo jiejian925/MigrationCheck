@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MigrationCheck | Open-source cross-database table validation</title>
+  <meta name="description" content="Compare tables, SQL results, and CSV or Excel exports after a database migration. MigrationCheck is a free, open-source Windows tool with offline checks.">
+  <link rel="canonical" href="https://jiejian925.github.io/MigrationCheck/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MigrationCheck | Cross-database table validation">
+  <meta property="og:description" content="Open-source validation for database migrations. Compare tables, SQL results, or files, and export an Excel report.">
+  <meta property="og:url" content="https://jiejian925.github.io/MigrationCheck/">
+  <link rel="stylesheet" href="./site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MigrationCheck",
+    "description": "Open-source cross-database table validation for database migrations.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows",
+    "isAccessibleForFree": true,
+    "url": "https://jiejian925.github.io/MigrationCheck/",
+    "downloadUrl": "https://github.com/jiejian925/MigrationCheck/releases/latest",
+    "sameAs": "https://github.com/jiejian925/MigrationCheck",
+    "license": "https://opensource.org/license/mit",
+    "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>MigrationCheck</a>
+      <nav aria-label="Primary"><a href="#workflow">Workflow</a><a href="#platforms">Platforms</a><a href="https://github.com/jiejian925/MigrationCheck">GitHub</a></nav>
+    </div>
+  </header>
+  <main id="content">
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">Cross-database<br>table validation</h1>
+        <p>MigrationCheck is a free, open-source Windows tool for checking data before and after a database migration. Compare tables, SQL results, or exports and save an Excel report.</p>
+        <div class="actions"><a class="primary" href="https://github.com/jiejian925/MigrationCheck/releases/latest">Download for Windows</a><a class="secondary" href="https://github.com/jiejian925/MigrationCheck">View source on GitHub</a></div>
+      </div>
+      <figure class="report">
+        <figcaption><span>Sample comparison</span><span>Excel report</span></figcaption>
+        <div class="report-body">
+          <p class="report-label">Source and target exports</p>
+          <h2>Differences found</h2>
+          <table><thead><tr><th scope="col">Check</th><th scope="col">Source</th><th scope="col">Target</th></tr></thead>
+            <tbody><tr><th scope="row">Rows checked</th><td>4</td><td>4</td></tr><tr class="difference"><th scope="row">Occurrences of record 0002</th><td>2</td><td>1</td></tr></tbody></table>
+          <p>Equal row counts can hide a missing duplicate.</p>
+        </div>
+      </figure>
+    </section>
+    <section class="wrap section" id="workflow">
+      <div class="section-lead"><h2>Choose a validation mode</h2><p>Match the check to the data you have and the evidence you need.</p></div>
+      <dl class="modes">
+        <div><dt>Reference tables</dt><dd>Compare row counts and how often values occur in each selected column.</dd></div>
+        <div><dt>Fact tables</dt><dd>Align date windows or filters, then compare value frequencies and measure totals.</dd></div>
+        <div><dt>SQL results</dt><dd>Run a read-only query on each side. Compare rows by a unique key or by occurrence count.</dd></div>
+        <div><dt>Excel and CSV files</dt><dd>Compare exports from the same migration batch on your own computer. Database credentials are unnecessary for this mode.</dd></div>
+      </dl>
+    </section>
+    <section class="band" id="platforms">
+      <div class="wrap platform-content">
+        <div><h2>Six platforms, either direction</h2><p>Pick a source and target, then choose a platform-specific sign-in method. For a real migration without granting the app database access, compare matching CSV or Excel exports.</p><a href="https://github.com/jiejian925/MigrationCheck#configure-a-database-connection">Read the connection guide</a></div>
+        <ul class="platform-list"><li>Teradata</li><li>BigQuery</li><li>Amazon Redshift</li><li>Snowflake</li><li>Azure Synapse dedicated SQL pools</li><li>Databricks</li></ul>
+      </div>
+    </section>
+    <section class="wrap section offline">
+      <div><h2>Check the tool offline</h2><p>The built-in synthetic suite covers 30 migration directions and 270 scenarios. It verifies generated SQL and comparison outcomes locally. Live sign-in, permissions, and native engine behavior require separate verification.</p></div>
+      <div><h3>Run it from an agent</h3><p>The repository includes an agent skill, workflow reference, and a CLI that returns JSON and writes Excel reports for offline and file comparisons.</p><a href="https://github.com/jiejian925/MigrationCheck/tree/main/agent">Open the agent folder</a></div>
+    </section>
+  </main>
+  <footer><div class="wrap footer"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>MigrationCheck</a><nav aria-label="Project links"><a href="https://github.com/jiejian925/MigrationCheck/releases/latest">Downloads</a><a href="https://github.com/jiejian925/MigrationCheck/blob/main/LICENSE">MIT license</a><a href="https://github.com/jiejian925/MigrationCheck/issues">Issues</a></nav></div></footer>
+</body>
+</html>

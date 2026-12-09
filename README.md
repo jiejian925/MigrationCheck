@@ -2,7 +2,7 @@
 
 **MigrationCheck** is an MIT-licensed Windows tool for validating data after a database migration. It compares two tables in different databases, checks SQL results row by row, and reconciles Excel or CSV exports. Supported connection profiles cover Teradata, BigQuery, Amazon Redshift, Snowflake, Azure Synapse dedicated SQL pools, and Databricks.
 
-[Download for Windows](https://github.com/jiejian925/MigrationCheck/releases/latest) · [Project website](https://migrationcheck.vibrantgoldfish3.chatgpt.site/) · [Agent workflows](agent/SKILL.md)
+[Download for Windows](https://github.com/jiejian925/MigrationCheck/releases/latest) · [Project website](https://jiejian925.github.io/MigrationCheck/) · [Agent workflows](agent/SKILL.md)
 
 ## Start
 
