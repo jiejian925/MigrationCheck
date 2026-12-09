@@ -1,0 +1,10 @@
+{
+  "mapping": {
+    "Customer": "customer",
+    "Region": "region",
+    "Status": "status"
+  },
+  "rules": {
+    "Customer": {"type": "text", "strict": true}
+  }
+}

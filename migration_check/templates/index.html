@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="migration-nonce" content="{{ nonce }}">
+  <title>Migration Check</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body id="top">
+  <header class="top">
+    <a class="branding" href="#top"><span class="mark" aria-hidden="true"></span> Migration Check</a>
+    <nav class="top-actions" aria-label="Main navigation">
+      <a href="#connection-guide" id="open-connection-guide">Connections</a>
+      <a href="#tutorial" id="open-tutorial">How to use</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="home-title">
+      <div>
+        <h1 id="home-title">Validate your<br class="hero-break"> data migration</h1>
+        <p>Compare database tables, SQL results, or exported files. Review the differences and save the evidence in an Excel report.</p>
+        <div class="hero-actions">
+          <a href="#workspace" class="button">Start a validation <span aria-hidden="true">↗</span></a>
+          <button type="button" class="quiet" id="demo">Try sample files</button>
+        </div>
+      </div>
+      <figure class="report-preview">
+        <figcaption><span>Sample comparison</span><span>CSV exports</span></figcaption>
+        <div class="preview-title">Differences found</div>
+        <table>
+          <thead><tr><th>Sample check</th><th>Source</th><th>Target</th></tr></thead>
+          <tbody>
+            <tr><td>Rows checked</td><td>4</td><td>4</td></tr>
+            <tr class="preview-change"><td>Occurrences of row 0002</td><td>2</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <p>The sample contains a duplicate that appears one extra time in the source.</p>
+      </figure>
+    </section>
+    <div class="platform-strip" aria-label="Supported platforms">
+      <span>Teradata</span><span>BigQuery</span><span>Redshift</span><span>Snowflake</span><span>Azure Synapse</span><span>Databricks</span>
+    </div>
+    <details class="card tutorial" id="connection-guide">
+      <summary>Connection guide</summary>
+      <div class="table-scroll"><table class="connection-guide">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Direct connection</th><th scope="col">Sign-in options</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Teradata</th><td>Database or gateway hostname, TLS port, and HTTP proxy if IT provides one</td><td>Database password or LDAP. Use an existing DSN for enterprise sign-in and proxy authentication.</td></tr>
+          <tr><th scope="row">BigQuery</th><td>Google credentials, billing project, and optional job location</td><td>Google Application Default Credentials or a service account JSON key.</td></tr>
+          <tr><th scope="row">Redshift</th><td>Endpoint, port, and database</td><td>Database user ID and password. Configure IAM or SSO in a DSN.</td></tr>
+          <tr><th scope="row">Snowflake</th><td>Account hostname and an optional warehouse</td><td>Browser SSO, password with MFA, or an existing key pair. Configure other OAuth flows in a DSN.</td></tr>
+          <tr><th scope="row">Azure Synapse</th><td>Dedicated SQL endpoint and SQL pool name</td><td>SQL login, Microsoft Entra browser sign-in, or a Microsoft Entra service principal.</td></tr>
+          <tr><th scope="row">Databricks</th><td>Workspace hostname and SQL warehouse HTTP Path</td><td>Browser OAuth, a service principal with a Databricks OAuth secret, or a personal access token.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Direct connections use an installed 64-bit vendor ODBC driver. BigQuery uses the Google SDK. A connection test checks sign-in and a small query. Validation checks access to your tables.</p>
+    </details>
+    <details class="card tutorial" id="tutorial">
+      <summary>Quick start</summary>
+      <ol>
+        <li><strong>Choose what to compare.</strong> Ref checks value frequencies. Fact adds filtered totals. SQL checks query results row by row. Files compares existing exports.</li>
+        <li><strong>Set up the source and target.</strong> Use the same migration batch on both sides. For databases, choose the platform and sign-in method, then test each connection. For files, select one export per side.</li>
+        <li><strong>Review the scope and run.</strong> Add mappings if columns were renamed. Open the differences preview and download the Excel report.</li>
+      </ol>
+      <p>Want to see an example first? Select <strong>Try sample files</strong> to compare two exports with duplicate rows and changed values.</p>
+    </details>
+    <section class="card offline-card" aria-labelledby="offline-title">
+      <div>
+        <h2 id="offline-title">Verify platforms offline</h2>
+        <p>Run synthetic checks in all platform directions. No accounts or database connections needed.</p>
+      </div>
+      <button type="button" class="quiet" id="offline">Run offline checks</button>
+    </section>
+    <div class="workspace-heading" id="workspace">
+      <h2>New validation</h2>
+      <p>Use inputs from the same migration batch.</p>
+    </div>
+    <form id="job" method="post" action="/compare" enctype="multipart/form-data">
+      <fieldset class="modes">
+        <legend>1. Choose a validation mode</legend>
+        <div class="mode-grid">
+          {% for value, label, help in modes %}
+            <label class="mode"><input type="radio" name="mode" value="{{ value }}" {{ 'checked' if value == 'file' }}>
+              <span><strong>{{ label }}</strong><small>{{ help }}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="mode-guidance" id="mode-guidance" aria-live="polite"></p>
+      <div class="section-heading"><h2>2. Set up both sides</h2><p>Source is the original data. Target is the migrated data.</p></div>
+      <div class="pair">
+        {% for side in ('source', 'target') %}
+        <fieldset class="input-card" data-side="{{ side }}">
+          <legend>{{ side | title }}</legend>
+          <div data-mode="file">
+            <label>{{ side | title }} file <input name="{{ side }}_file" type="file" accept=".csv,.xlsx,.xlsm"></label>
+            <div class="split">
+              <label>Excel worksheet <input name="{{ side }}_sheet" placeholder="First active sheet"></label>
+              <label>CSV delimiter <select name="{{ side }}_delimiter"><option value=",">Comma</option><option value=";">Semicolon</option><option value="&#9;">Tab</option><option value="|">Pipe</option></select></label>
+            </div>
+          </div>
+          <div data-mode="ref fact sql" data-connection-section hidden>
+            <label>Platform <select name="{{ side }}_platform">
+              {% for value, platform in platforms.items() %}
+              <option value="{{ value }}" data-example="{{ platform_tables[value] }}" {{ 'selected' if (side == 'source' and value == 'teradata') or (side == 'target' and value == 'bigquery') }}>{{ platform }}</option>
+              {% endfor %}
+            </select></label>
+            <label data-connect-panel="odbc">Connection type <select name="{{ side }}_connect_mode">
+              <option value="direct">Direct endpoint</option><option value="dsn">Existing Windows DSN</option>
+            </select></label>
+            <div data-connect-panel="named">
+              <label><span class="connection-label"></span><input name="{{ side }}_connection" aria-describedby="{{ side }}-connection-help"></label>
+              <small class="connection-help" id="{{ side }}-connection-help"></small>
+            </div>
+            <div data-connect-panel="bigquery" hidden>
+              <label>BigQuery job location <input name="{{ side }}_bq_location" placeholder="Optional, e.g. US or europe-west2"></label>
+            </div>
+            <div data-connect-panel="direct" hidden>
+              <label><span class="host-label">Server hostname</span><input name="{{ side }}_host" aria-describedby="{{ side }}-endpoint-help"></label>
+              <small class="endpoint-help" id="{{ side }}-endpoint-help"></small>
+              <div class="split endpoint-fields">
+                <label data-platforms="teradata redshift synapse">Port <input name="{{ side }}_port" inputmode="numeric"></label>
+                <label data-platforms="redshift snowflake synapse"><span class="database-label">Database</span><input name="{{ side }}_database"></label>
+                <label data-platforms="snowflake">Warehouse <input name="{{ side }}_warehouse" placeholder="Optional if set on your account"></label>
+              </div>
+              <label data-platforms="databricks">SQL warehouse HTTP Path <input name="{{ side }}_http_path" placeholder="/sql/1.0/warehouses/…"></label>
+              <div class="proxy-settings" data-platforms="teradata">
+                <label>HTTP proxy address <input name="{{ side }}_td_proxy" placeholder="Optional, http://proxy.example.com:8080" data-private></label>
+                <small>Use the Teradata gateway address as the server hostname. If IT provides a separate HTTP proxy, enter it here. Use a DSN for proxy sign-in.</small>
+              </div>
+            </div>
+            <div class="authentication">
+              <label>Authentication <select name="{{ side }}_authentication">
+                <option value="adc" data-platforms="bigquery">Google credentials on this PC (ADC)</option>
+                <option value="service-account" data-platforms="bigquery">Service account JSON key</option>
+                <option value="dsn" data-connect-choice="dsn">Use the DSN sign-in</option>
+                <option value="password" data-platforms="teradata redshift snowflake synapse">Database user ID and password</option>
+                <option value="ldap" data-platforms="teradata" data-connect-choice="direct">LDAP user ID and password</option>
+                <option value="snow-sso" data-platforms="snowflake" data-connect-choice="direct">Snowflake browser SSO</option>
+                <option value="snow-mfa" data-platforms="snowflake" data-connect-choice="direct">Snowflake password with MFA</option>
+                <option value="snow-key" data-platforms="snowflake" data-connect-choice="direct">Snowflake key pair</option>
+                <option value="entra" data-platforms="synapse" data-connect-choice="direct">Microsoft Entra browser sign-in</option>
+                <option value="entra-service" data-platforms="synapse" data-connect-choice="direct">Microsoft Entra service principal</option>
+                <option value="dbx-browser" data-platforms="databricks" data-connect-choice="direct">Databricks browser OAuth</option>
+                <option value="dbx-service" data-platforms="databricks" data-connect-choice="direct">Databricks OAuth service principal</option>
+                <option value="dbx-pat" data-platforms="databricks" data-connect-choice="direct">Databricks personal access token</option>
+              </select></label>
+              <div data-auth="service-account" hidden>
+                <label>Service account JSON key <input name="{{ side }}_service_account" type="file" accept=".json,application/json" data-credential></label>
+                <small>The key’s project is used when Billing project ID is blank.</small>
+              </div>
+              <div class="split">
+                <label data-auth="password ldap snow-sso snow-mfa snow-key entra" hidden><span class="user-label">Database user ID</span> <input name="{{ side }}_user" autocomplete="off" aria-describedby="{{ side }}-auth-help" maxlength="256" data-credential></label>
+                <label data-auth="password ldap snow-mfa" hidden>Database password <input name="{{ side }}_password" type="password" autocomplete="new-password" maxlength="1024" data-credential></label>
+                <label data-auth="entra-service dbx-service" hidden>Application client ID <input name="{{ side }}_client_id" autocomplete="off" data-credential></label>
+                <label data-auth="entra-service dbx-service dbx-pat" hidden><span class="token-label">Client secret</span> <input name="{{ side }}_token" type="password" autocomplete="new-password" data-credential></label>
+                <label data-auth="snow-key" hidden>Local private key path <input name="{{ side }}_key_path" autocomplete="off" placeholder="C:\secure\snowflake_key.p8" data-credential></label>
+                <label data-auth="snow-key" hidden>Key passphrase <input name="{{ side }}_key_passphrase" type="password" autocomplete="new-password" placeholder="If the key is encrypted" data-credential></label>
+                <label data-auth="dbx-browser" hidden>Token-cache passphrase <input name="{{ side }}_cache_passphrase" type="password" autocomplete="new-password" placeholder="Required by the legacy 2.x driver" data-credential></label>
+              </div>
+              <small class="auth-help" id="{{ side }}-auth-help"></small>
+              <small class="credential-note">Use a read-only account. Credentials stay out of saved jobs and reports.</small>
+              <div class="connection-actions">
+                <button type="button" class="quiet test-connection">Test {{ side }} connection</button>
+                <button type="button" class="quiet clear-credentials" hidden>Clear credentials</button>
+              </div>
+              <p class="connection-status" role="status" hidden></p>
+            </div>
+          </div>
+          <div data-mode="ref fact" hidden><label>Table <input name="{{ side }}_table" placeholder="schema.table"></label></div>
+          <div data-mode="fact" hidden>
+            <div class="split">
+              <label>Date column <input name="{{ side }}_date" placeholder="Optional with WHERE"></label>
+              <label>Date storage <select name="{{ side }}_date_kind"><option value="date">Date or timestamp</option><option value="integer">Integer YYYYMMDD</option></select></label>
+            </div>
+            <label>WHERE condition <textarea name="{{ side }}_where" rows="2" placeholder="Optional with date range"></textarea></label>
+          </div>
+          <div data-mode="sql" hidden><label>SELECT query <textarea name="{{ side }}_sql" rows="5" placeholder="SELECT ..."></textarea></label></div>
+        </fieldset>
+        {% endfor %}
+      </div>
+      <div class="card split" data-mode="fact" hidden>
+        <label>Start date <input name="start" type="date"></label>
+        <label>End date (inclusive) <input name="end" type="date"></label>
+        <label>Measure columns <input name="measures" placeholder="amount, quantity"></label>
+        <label>Absolute sum tolerance <input name="tolerance" placeholder="0"></label>
+      </div>
+      <details class="card">
+        <summary>Comparison options</summary>
+        <div class="split options">
+          <label data-mode="file sql">Unique row key <input name="key" placeholder="Optional, e.g. customer_id"></label>
+          <label data-mode="ref fact" hidden>Dimension columns <input name="dimensions" placeholder="Default: all non-measure columns"></label>
+          <label>Maximum rows per side <input name="max_rows" type="number" min="1" placeholder="200000"></label>
+          <label>Source time zone <input name="source_zone" placeholder="e.g. America/New_York"></label>
+          <label>Target time zone <input name="target_zone" placeholder="e.g. UTC"></label>
+          <label data-mode="ref fact sql" hidden>Query timeout (seconds) <input name="timeout" type="number" min="1" max="3600" placeholder="600"></label>
+          <label data-mode="ref fact sql" hidden>BigQuery scan limit (bytes) <input name="bq_max_bytes" type="number" min="1" placeholder="1073741824"></label>
+          <label>Column mapping (JSON) <textarea name="mapping" rows="2" placeholder='{"source_column":"target_column"}'></textarea></label>
+          <label>Column rules (JSON) <textarea name="rules" rows="2" placeholder='{"amount":{"type":"decimal"}}'></textarea></label>
+        </div>
+        <label class="check"><input type="checkbox" name="strict"> Use strict comparison for all columns</label>
+        <small>Default: ignore text case and surrounding spaces, and compare time values to the second.</small>
+      </details>
+      <div class="section-heading"><h2>3. Review and run</h2></div>
+      <div class="card review">
+        <dl class="split">
+          <div><dt>Source</dt><dd id="review-source">Choose a source</dd></div>
+          <div><dt>Target</dt><dd id="review-target">Choose a target</dd></div>
+        </dl>
+        <p id="review-scope"></p>
+      </div>
+      <div class="actions">
+        <button id="run" type="submit">Run validation</button>
+        <button class="quiet" id="save" type="button">Save configuration</button>
+        <label class="quiet load">Load configuration <input id="load" type="file" accept=".json"></label>
+      </div>
+    </form>
+    <section id="feedback" role="status" aria-live="polite" tabindex="-1" hidden></section>
+    <section class="card" id="results" aria-labelledby="result-title" hidden>
+      <div class="result-head"><h2 id="result-title"></h2><a class="button" id="report" download="migration-report.xlsx">Download Excel report</a></div>
+      <p id="stats"></p>
+      <div class="table-scroll"><table><thead><tr><th id="check-label">Check</th><th id="check-left">Source</th><th id="check-right">Target</th><th>Result</th><th id="check-delta">Absolute difference</th></tr></thead><tbody id="checks"></tbody></table></div>
+      <details id="detail-section"><summary>Preview differences</summary>
+        <div class="table-scroll"><table><thead><tr><th>Check or key</th><th>Value or changed columns</th><th>Source</th><th>Target</th></tr></thead><tbody id="details"></tbody></table></div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

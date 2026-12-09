@@ -1,0 +1,5 @@
+status,region,customer
+active, west ,0001
+active,north,0002
+closed,south,0003
+active,east,0004
