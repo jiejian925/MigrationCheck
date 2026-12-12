@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf5e7">
   <title>MigrationCheck | Open-source cross-database table validation</title>
-  <meta name="description" content="Compare tables, SQL results, and CSV or Excel exports after a database migration. MigrationCheck is a free, open-source Windows tool with offline checks.">
+  <meta name="description" content="Validate database migrations across six platforms. Compare tables, SQL results, Excel or CSV files locally with MigrationCheck, a free Windows tool and optional MCP server.">
   <link rel="canonical" href="https://jiejian925.github.io/MigrationCheck/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MigrationCheck | Cross-database table validation">
-  <meta property="og:description" content="Open-source validation for database migrations. Compare tables, SQL results, or files, and export an Excel report.">
+  <meta property="og:title" content="MigrationCheck | Did your data make it across?">
+  <meta property="og:description" content="Compare database tables, queries or exports and find differences that row counts miss.">
   <meta property="og:url" content="https://jiejian925.github.io/MigrationCheck/">
-  <link rel="stylesheet" href="./site.css">
+  <meta property="og:image" content="https://jiejian925.github.io/MigrationCheck/crossing.webp">
+  <meta property="og:image:alt" content="A steam train crossing a stone viaduct in the Alps">
+  <link rel="icon" href="./bridge.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./site.css?v=rail1">
+  <script defer src="./site.js?v=rail1"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,51 +35,145 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to content</a>
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>MigrationCheck</a>
-      <nav aria-label="Primary"><a href="#workflow">Workflow</a><a href="#platforms">Platforms</a><a href="https://github.com/jiejian925/MigrationCheck">GitHub</a></nav>
+  <a href="#content" class="skip">Skip to content</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <defs>
+      <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path stroke="none" fill="currentColor" d="M12 .75a11.52 11.52 0 0 0-3.64 22.45c.58.11.79-.25.79-.55v-2.18c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.11-.75.41-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.77.12 3.06a4.46 4.46 0 0 1 1.19 3.1c0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.06.79 2.14v3.2c0 .31.21.67.8.55A11.52 11.52 0 0 0 12 .75Z"/>
+      </symbol>
+      <symbol id="windows" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></symbol>
+      <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10h16m-6-6 6 6-6 6"/></symbol>
+      <filter id="after-dark" color-interpolation-filters="sRGB">
+        <!-- Keep the orange engine and sun luminous as the ink shifts to blue. -->
+        <feColorMatrix values=".2 .7 .1 0 0  1.9 -1.9 0 0 -.18  0 0 1 0 0  0 0 0 1 0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".01 .05 .09 .15 .22 .35 .51 .69 .33 .07 .07"/>
+        </feComponentTransfer>
+        <feColorMatrix values=".78 1 0 0 0   1 .68 0 0 .085   1.16 .25 0 0 .16   0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./"><img src="bridge.svg" width="42" height="38" alt="">MigrationCheck</a>
+      <nav id="links" aria-label="Primary">
+        <a href="#workflow">How it works</a><a href="#platforms">Platforms</a><a href="#mcp">MCP server</a>
+      </nav>
+      <div class="tools">
+        <button id="night" hidden aria-label="Night mode" aria-pressed="false" title="Take the night train">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.7 14.3A9.2 9.2 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11 11.1Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+        </button>
+        <a class="github" href="https://github.com/jiejian925/MigrationCheck" aria-label="MigrationCheck on GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true" class="out"><use href="#out"/></svg></a>
+        <button id="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Navigation menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+      </div>
     </div>
   </header>
   <main id="content">
-    <section class="wrap hero" aria-labelledby="title">
-      <div>
-        <h1 id="title">Cross-database<br>table validation</h1>
-        <p>MigrationCheck is a free, open-source Windows tool for checking data before and after a database migration. Compare tables, SQL results, or exports and save an Excel report.</p>
-        <div class="actions"><a class="primary" href="https://github.com/jiejian925/MigrationCheck/releases/latest">Download for Windows</a><a class="secondary" href="https://github.com/jiejian925/MigrationCheck">View source on GitHub</a></div>
+    <section class="hero" aria-labelledby="title">
+      <div class="view" aria-hidden="true">
+        <img src="./crossing.webp" width="1923" height="818" alt="" fetchpriority="high">
       </div>
-      <figure class="report">
-        <figcaption><span>Sample comparison</span><span>Excel report</span></figcaption>
-        <div class="report-body">
-          <p class="report-label">Source and target exports</p>
-          <h2>Differences found</h2>
-          <table><thead><tr><th scope="col">Check</th><th scope="col">Source</th><th scope="col">Target</th></tr></thead>
-            <tbody><tr><th scope="row">Rows checked</th><td>4</td><td>4</td></tr><tr class="difference"><th scope="row">Occurrences of record 0002</th><td>2</td><td>1</td></tr></tbody></table>
-          <p>Equal row counts can hide a missing duplicate.</p>
+      <div class="wrap intro">
+        <p class="eyebrow">Open-source data validation</p>
+        <h1 id="title">Did your data<br>make it <em>across?</em></h1>
+        <p class="lead">Compare tables, SQL results, and file exports after a database migration. Spot missing rows, changed values, and duplicates in one Excel report.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/jiejian925/MigrationCheck/releases/latest/download/MigrationCheck-Windows-x64.zip"><svg aria-hidden="true"><use href="#windows"/></svg>Download for Windows</a>
+          <a class="button secondary" href="#workflow"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9"/><path d="m9 7 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>Try the demo</a>
         </div>
-      </figure>
-    </section>
-    <section class="wrap section" id="workflow">
-      <div class="section-lead"><h2>Choose a validation mode</h2><p>Match the check to the data you have and the evidence you need.</p></div>
-      <dl class="modes">
-        <div><dt>Reference tables</dt><dd>Compare row counts and how often values occur in each selected column.</dd></div>
-        <div><dt>Fact tables</dt><dd>Align date windows or filters, then compare value frequencies and measure totals.</dd></div>
-        <div><dt>SQL results</dt><dd>Run a read-only query on each side. Compare rows by a unique key or by occurrence count.</dd></div>
-        <div><dt>Excel and CSV files</dt><dd>Compare exports from the same migration batch on your own computer. Database credentials are unnecessary for this mode.</dd></div>
-      </dl>
-    </section>
-    <section class="band" id="platforms">
-      <div class="wrap platform-content">
-        <div><h2>Six platforms, either direction</h2><p>Pick a source and target, then choose a platform-specific sign-in method. For a real migration without granting the app database access, compare matching CSV or Excel exports.</p><a href="https://github.com/jiejian925/MigrationCheck#configure-a-database-connection">Read the connection guide</a></div>
-        <ul class="platform-list"><li>Teradata</li><li>BigQuery</li><li>Amazon Redshift</li><li>Snowflake</li><li>Azure Synapse dedicated SQL pools</li><li>Databricks</li></ul>
       </div>
     </section>
-    <section class="wrap section offline">
-      <div><h2>Check the tool offline</h2><p>The built-in synthetic suite covers 30 migration directions and 270 scenarios. It verifies generated SQL and comparison outcomes locally. Live sign-in, permissions, and native engine behavior require separate verification.</p></div>
-      <div><h3>Run it from an agent</h3><p>The repository includes an agent skill, workflow reference, and a CLI that returns JSON and writes Excel reports for offline and file comparisons.</p><a href="https://github.com/jiejian925/MigrationCheck/tree/main/agent">Open the agent folder</a></div>
+    <section class="platforms" id="platforms" aria-labelledby="platform-heading">
+      <div class="wrap">
+        <h2 class="caption" id="platform-heading">Supported platforms</h2>
+        <ul>
+          <li class="tera">teradata<span>.</span></li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M7.8 2h16.4l8 14-8 14H7.8L0 16Z"/><g stroke="var(--paper)" stroke-width="1.8"><circle cx="15" cy="15" r="7.2"/><path d="m20 20 5 5M12 18v-4m3 5v-8m3 7v-5"/></g></svg>BigQuery</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" stroke="none"><path d="m0 6 8-4v28l-8-4zm10-5h12v30H10zm14 1 8 4v20l-8 4z"/></svg>Amazon Redshift</li>
+          <li class="snow"><svg viewBox="0 0 32 32" aria-hidden="true" stroke-width="2.65"><g id="flake"><path d="M16 1v10m-5-7 5 5 5-5M16 31V21m-5 7 5-5 5 5"/></g><use href="#flake" transform="rotate(60 16 16)"/><use href="#flake" transform="rotate(-60 16 16)"/><path d="m16 14 2 2-2 2-2-2Z"/></svg>snowflake</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" stroke-width="2.4"><path d="m16 1 12 7v16l-12 7-12-7V8zM4 8l12 7 12-7M4 24l12-7 12 7M16 15v16"/></svg>Azure Synapse</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true" stroke-width="2.6"><path d="m2 9 14-7 14 7-14 7L2 9zm0 6 14 7 14-7v-3M2 21l14 7 14-7v-3"/></svg>databricks</li>
+        </ul>
+      </div>
+    </section>
+    <section id="workflow" class="wrap block demo" aria-labelledby="demo-heading">
+      <div class="demo-copy">
+        <p class="eyebrow">Interactive demo</p>
+        <h2 id="demo-heading">Four rows in. <br>Four rows out.<br><em>What changed?</em></h2>
+        <p>These are the two sample exports from MigrationCheck. Count the rows, then compare their values to see what slipped through.</p>
+        <div class="switch" role="group" aria-label="Sample comparison method" hidden>
+          <button aria-pressed="true" data-check="count">Row count</button>
+          <button aria-pressed="false" data-check="rows">Compare rows</button>
+        </div>
+        <noscript>Customer 0002 lost a duplicate, 0003 changed regions, and 0004 appeared in the target.</noscript>
+      </div>
+      <div class="ticket">
+        <div class="ticket-head"><span>Sample comparison</span><span>CSV / 01</span></div>
+        <div class="tables">
+          <table><caption>Source</caption>
+            <thead><tr><th>ID</th><th>Region</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>0001</td><td>West</td><td>Active</td></tr>
+              <tr><td>0002</td><td>North</td><td>Active</td></tr>
+              <tr><td>0002</td><td>North</td><td>Active</td></tr>
+              <tr><td>0003</td><td>East</td><td>Closed</td></tr>
+            </tbody>
+          </table>
+          <table><caption>Target</caption>
+            <thead><tr><th>ID</th><th>Region</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>0001</td><td>West</td><td>Active</td></tr>
+              <tr><td>0002</td><td>North</td><td>Active</td></tr>
+              <tr><td>0003</td><td>South</td><td>Closed</td></tr>
+              <tr><td>0004</td><td>East</td><td>Active</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="result" role="status" aria-atomic="true">
+          <strong>Row counts match</strong><p>Both exports contain four rows. The values haven’t been checked yet.</p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block modes" aria-labelledby="modes-heading">
+      <div>
+        <p class="eyebrow">Validation modes</p>
+        <h2 id="modes-heading">Choose your check.</h2>
+        <p>Use any of the six platforms as source or target. Azure Synapse connections support dedicated SQL pools. For an offline comparison, bring your own exports.</p>
+        <a class="guide" href="https://github.com/jiejian925/MigrationCheck#configure-a-database-connection">Connection guide <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div class="options">
+        <details open><summary>Reference tables</summary><p>Check row counts and how often each value appears in a column. For values swapped between records, use SQL results.</p></details>
+        <details><summary>Fact tables</summary><p>Set the same date range or filters on both sides. Compare dimension frequencies and numeric totals with an optional tolerance.</p></details>
+        <details><summary>SQL results</summary><p>Run a read-only SELECT on each side. Match rows by a unique key or count occurrences of each row. Column order can differ.</p></details>
+        <details><summary>Excel and CSV files</summary><p>Choose two exports from the same batch. Map renamed columns, set comparison rules, then run the check locally without database credentials.</p></details>
+      </div>
+    </section>
+    <section id="mcp" class="agent" aria-labelledby="mcp-heading">
+      <div class="wrap block">
+        <div>
+          <p class="eyebrow">Local MCP server</p>
+          <h2 id="mcp-heading">Bring your assistant.</h2>
+          <p>Use the optional MCP server from source to compare approved files, test a rule, or run the offline suite. Your assistant gets a summary. Detailed workbooks stay on your computer.</p>
+          <a class="guide" href="https://github.com/jiejian925/MigrationCheck/blob/main/agent/MCP.md">Set up MCP <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div class="offline">
+          <h3>Check all 30 directions offline</h3>
+          <p>Run 270 synthetic scenarios with the Windows app or MCP. They check generated SQL and comparison results. Verify real database sign-in, permissions, and vendor behavior separately.</p>
+          <a class="guide" href="https://github.com/jiejian925/MigrationCheck#verify-without-creating-accounts">Run offline checks <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
     </section>
   </main>
-  <footer><div class="wrap footer"><a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>MigrationCheck</a><nav aria-label="Project links"><a href="https://github.com/jiejian925/MigrationCheck/releases/latest">Downloads</a><a href="https://github.com/jiejian925/MigrationCheck/blob/main/LICENSE">MIT license</a><a href="https://github.com/jiejian925/MigrationCheck/issues">Issues</a></nav></div></footer>
+  <footer class="wrap">
+    <a class="brand" href="./"><img src="./bridge.svg" width="42" height="38" alt="">MigrationCheck</a>
+    <nav aria-label="Project links">
+      <a href="https://github.com/jiejian925/MigrationCheck/releases/latest">Releases</a>
+      <a href="https://github.com/jiejian925/MigrationCheck/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/jiejian925/MigrationCheck/issues">Issues</a>
+      <a href="https://github.com/jiejian925/MigrationCheck">GitHub</a>
+    </nav>
+  </footer>
 </body>
 </html>

@@ -9,5 +9,8 @@
 ## Agent use
 - [Agent skill](https://github.com/jiejian925/MigrationCheck/blob/main/agent/SKILL.md)
 - [Workflow reference](https://github.com/jiejian925/MigrationCheck/blob/main/agent/workflows.md)
+- [Local MCP server setup](https://github.com/jiejian925/MigrationCheck/blob/main/agent/MCP.md)
+
+The optional MCP server runs from source over stdio. It offers run_sample, check_rule and run_offline_checks. The compare_exports tool requires two files selected at startup. Live connections remain in the Windows app.
 
 Offline checks use synthetic data. Live database sign-in and native behavior require independent verification.
