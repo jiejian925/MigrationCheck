@@ -39,6 +39,11 @@ def main():
     except (OSError, ValueError) as exc:
         print(json.dumps({"status": "Could not complete", "error": str(exc)}))
         return 3
+    except Exception:
+        # Workbook parsers can raise implementation-specific errors containing private metadata.
+        print(json.dumps({"status": "Could not complete",
+                          "error": "Check the input files, comparison settings and report destination."}))
+        return 3
 
 
 if __name__ == "__main__":

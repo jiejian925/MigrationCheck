@@ -305,11 +305,21 @@ def compare(left, right, config):
                                     str(a), str(b)])
         finally:
             db.close()
+    if row_mode:
+        difference_unit = "unique keys" if key else "distinct row values"
+    else:
+        difference_unit = "dimension values and measure sums"
+        if not difference_count and row_counts[0] != row_counts[1]:
+            # A measure-only Fact check can have equal sums despite missing rows.
+            difference_unit = "row count"
+            difference_count = 1
+            details.append(["Row count", "", *row_counts])
     partial = set(mapping) != set(left.columns) or set(mapping.values()) != set(right.columns)
     return {
         "status": "Differences found" if not all(check[3] for check in checks) else
                   "Matched selected columns" if partial else "Matched",
         "checks": checks, "details": details, "difference_count": difference_count,
+        "difference_unit": difference_unit, "key_columns": key,
         "detail_note": f"Showing {len(details):,} of {difference_count:,} difference entries. Checks cover all successfully read rows.",
         "rows": row_counts, "columns": mapping, "rules": rules, "mode": mode,
         "profile": "Strict" if strict else "Migration defaults", "version": VERSION, "partial": partial,

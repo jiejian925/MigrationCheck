@@ -44,11 +44,11 @@ def compare_scoped(left, right, config, scope):
     scope["Source time zone"] = config.get("source_zone") or "As supplied"
     scope["Target time zone"] = config.get("target_zone") or "As supplied"
     scope["Row budget per side"] = config.get("max_rows") or "200000"
-    if config.get("key") and config["mode"] in ("file", "sql"):
-        scope["Unique key"] = config["key"]
     if config["mode"] == "fact":
         scope["Absolute measure tolerance"] = config.get("tolerance") or "0"
     result = compare(left, right, config)
+    if result["key_columns"]:
+        scope["Unique key"] = ", ".join(result["key_columns"])
     result["scope"] = scope
     return result
 
@@ -87,7 +87,7 @@ def compare_sample():
 def file_summary(result, evidence="Supplied exports"):
     summary = {k: result[k] for k in ("status", "rows", "partial", "profile", "difference_count")}
     summary["evidence"] = evidence
-    summary["difference_unit"] = "unique keys" if "Unique key" in result["scope"] else "distinct row values"
+    summary["difference_unit"] = result["difference_unit"]
     summary["columns_compared"] = len(result["columns"])
     return summary
 
