@@ -7,7 +7,8 @@ from pathlib import Path
 
 from waitress import create_server
 
-from migration_check.server import create_app, report
+from migration_check.reports import report
+from migration_check.server import create_app
 
 
 def main():

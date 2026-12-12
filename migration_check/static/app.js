@@ -57,6 +57,9 @@ function updateInputs() {
   document.querySelector("#mode-guidance").textContent = guidance[mode] || "";
   for (const field of job.querySelectorAll("[data-mode]")) {
     field.hidden = !field.dataset.mode.split(" ").includes(mode);
+    for (const control of field.querySelectorAll("input,select,textarea")) {
+      control.disabled = field.hidden;
+    }
   }
   for (const card of job.querySelectorAll("[data-side]")) {
     const name = card.dataset.side;
@@ -169,7 +172,8 @@ async function run(kind = "validation") {
     document.querySelector("#stats").textContent = offline
       ? (data.scenario_count - data.failure_count) + " of " + data.scenario_count + " scenarios passed across "
         + data.checks.length + " platform directions. Synthetic data only."
-      : "Source: " + data.rows[0] + " rows · Target: " + data.rows[1] + " rows · " + data.profile;
+      : "Source: " + data.rows[0] + " rows · Target: " + data.rows[1] + " rows · " + data.profile
+        + " · " + data.difference_count + " difference entries";
     document.querySelector("#check-label").textContent = offline ? "Platform direction" : "Check";
     document.querySelector("#check-left").textContent = offline ? "Scenarios" : "Source";
     document.querySelector("#check-right").textContent = offline ? "Passed" : "Target";
@@ -288,21 +292,26 @@ document.querySelector("#load").addEventListener("change", async event => {
       throw new Error("The configuration needs to be a JSON object.");
     }
     for (const field of job.elements) {
-      if (field.matches("[data-credential], [data-private]")) {
+      if (field.type === "file" || field.matches("[data-credential], [data-private]")) {
         field.value = "";
         field.dispatchEvent(new Event("input", {bubbles: true}));
         continue;
       }
-      if (!field.name || ["file", "submit", "button"].includes(field.type)) continue;
+      if (!field.name || ["submit", "button"].includes(field.type)) continue;
       const value = settings[field.name];
-      if (field.type === "checkbox") field.checked = value === "on";
+      if (field.type === "checkbox") field.checked = value === "on" || value === true;
       else if (field.type === "radio") field.checked = field.value === (value || "file");
+      else if (["rules", "mapping"].includes(field.name) && value && typeof value === "object") {
+        field.value = JSON.stringify(value);
+      }
+      else if (field.type === "number" && typeof value === "number") field.value = String(value);
       else if (typeof value === "string") field.value = value;
       else if (field.name.endsWith("_connect_mode")) field.value = "dsn";
       else if (field.tagName === "SELECT") field.selectedIndex = 0;
       else field.value = "";
     }
     updateInputs();
+    results.hidden = true;
     message("Configuration loaded. Re-enter any database credentials or select the input files.");
   } catch (error) {
     message("Could not load the configuration. " + error.message, true);
