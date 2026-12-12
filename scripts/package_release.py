@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ("README.md", "LICENSE")
 SOURCE = (*PUBLIC, "AGENTS.md", "app.py", "Launch.bat", "Build.bat", ".gitignore", "requirements.txt",
-          "requirements-build.txt")
+          "requirements-build.txt", "requirements-mcp.txt")
 
 
 def tree(folder):

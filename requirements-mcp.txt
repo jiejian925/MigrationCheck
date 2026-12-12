@@ -1,0 +1,8 @@
+# Local exports and synthetic checks only. Keep shared versions aligned with the app.
+-c requirements.txt
+mcp==2.3.0
+duckdb
+openpyxl
+sqlglot
+sqlparse
+tzdata
