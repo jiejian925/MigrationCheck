@@ -131,10 +131,11 @@ def align(left, right, mapping):
         raise ValidationError("Column mapping must be a JSON object.")
     if not mapping:
         folds = {name.casefold(): name for name in right}
-        if len(folds) != len(right) or len({c.casefold() for c in left}) != len(left):
+        left_names = {name.casefold() for name in left}
+        if len(folds) != len(right) or len(left_names) != len(left):
             raise ValidationError("Case-insensitive names are ambiguous. Enter an explicit mapping.")
         missing = [name for name in left if name.casefold() not in folds]
-        extra = [name for name in right if name.casefold() not in {c.casefold() for c in left}]
+        extra = [name for name in right if name.casefold() not in left_names]
         if missing or extra:
             raise ValidationError(f"Columns differ. Source only: {missing}. Target only: {extra}. Enter a mapping to continue.")
         mapping = {name: folds[name.casefold()] for name in left}
@@ -162,7 +163,7 @@ def add_counts(db, rows):
 def difference_details(db, scope, limit):
     return db.execute(
         """SELECT item, SUM(CASE side WHEN 0 THEN n ELSE 0 END),
-           SUM(CASE side WHEN 1 THEN n ELSE 0 END)
+           SUM(CASE side WHEN 1 THEN n ELSE 0 END), COUNT(*) OVER ()
            FROM counts WHERE scope=? GROUP BY item
            HAVING SUM(CASE side WHEN 0 THEN n ELSE -n END) != 0
            ORDER BY item LIMIT ?""",
@@ -178,11 +179,13 @@ def compare(left, right, config):
     measures = identifiers(config.get("measures", ""), columns, "Measures") if mode == "fact" else []
     if mode == "fact" and not measures:
         raise ValidationError("Select at least one numeric measure for Fact validation.")
-    dimensions = identifiers(config.get("dimensions", ""), columns, "Dimensions")
-    dimensions = dimensions or [name for name in columns if name not in measures]
-    key = identifiers(config.get("key", ""), columns, "Unique key") if mode in ("sql", "file") else []
     row_mode = mode in ("sql", "file")
-    if not row_mode:
+    key = []
+    if row_mode:
+        key = identifiers(config.get("key", ""), columns, "Unique key")
+    else:
+        dimensions = identifiers(config.get("dimensions", ""), columns, "Dimensions")
+        dimensions = dimensions or [name for name in columns if name not in measures]
         examined = set(dimensions) | set(measures)
         mapping = {name: target for name, target in mapping.items() if name in examined}
         columns = list(mapping)
@@ -198,8 +201,11 @@ def compare(left, right, config):
     details, checks = [], []
     detail_limit = 2000
     strict = config.get("strict", False)
-    indexes = [[source.columns.index(name) for name in labels]
-               for source, labels in ((left, mapping), (right, mapping.values()))]
+    indexes = []
+    for source, labels in ((left, mapping), (right, mapping.values())):
+        positions = {name: index for index, name in enumerate(source.columns)}
+        indexes.append([positions[name] for name in labels])
+    difference_count = 0
 
     with tempfile.TemporaryDirectory(prefix="migration-check-") as work, localcontext() as ctx:
         ctx.prec = 1000
@@ -276,12 +282,15 @@ def compare(left, right, config):
                         details.append(["Key: " + display_row(identity, key), ", ".join(changed),
                                         display_row(a, columns), display_row(b, columns)])
                 checks.append(["Rows by unique key", count, "", count == 0])
+                difference_count = count
             else:
                 for scope in [""] if row_mode else dimensions:
-                    mismatches = difference_details(db, scope, detail_limit + 1 - min(len(details), detail_limit))
+                    # Keep one group for the exact count even when previous scopes filled the preview.
+                    mismatches = difference_details(db, scope, max(1, detail_limit - len(details)))
                     checks.append([scope or "Rows by occurrence count", "", "", not mismatches])
-                    for item, a, b in mismatches:
-                        if len(details) <= detail_limit:
+                    difference_count += mismatches[0][3] if mismatches else 0
+                    for item, a, b, _ in mismatches:
+                        if len(details) < detail_limit:
                             label = display_value(json.loads(item)) if scope else display_row(item, columns)
                             details.append([scope or "Row", label, a, b])
             for name in measures:
@@ -290,17 +299,28 @@ def compare(left, right, config):
                 delta = str(abs(a - b)) if a is not None and b is not None else "NULL"
                 checks.append([f"SUM {name}", str(a) if a is not None else "NULL",
                                str(b) if b is not None else "NULL", passed, delta])
-                if not passed and len(details) <= detail_limit:
+                difference_count += int(not passed)
+                if not passed and len(details) < detail_limit:
                     details.append([f"SUM {name}", f"Absolute difference: {delta}; tolerance: {tolerance}",
                                     str(a), str(b)])
         finally:
             db.close()
+    if row_mode:
+        difference_unit = "unique keys" if key else "distinct row values"
+    else:
+        difference_unit = "dimension values and measure sums"
+        if not difference_count and row_counts[0] != row_counts[1]:
+            # A measure-only Fact check can have equal sums despite missing rows.
+            difference_unit = "row count"
+            difference_count = 1
+            details.append(["Row count", "", *row_counts])
     partial = set(mapping) != set(left.columns) or set(mapping.values()) != set(right.columns)
     return {
         "status": "Differences found" if not all(check[3] for check in checks) else
                   "Matched selected columns" if partial else "Matched",
-        "checks": checks, "details": details[:detail_limit],
-        "detail_note": f"Shows up to {detail_limit:,} details. Checks cover all successfully read rows.",
+        "checks": checks, "details": details, "difference_count": difference_count,
+        "difference_unit": difference_unit, "key_columns": key,
+        "detail_note": f"Showing {len(details):,} of {difference_count:,} difference entries. Checks cover all successfully read rows.",
         "rows": row_counts, "columns": mapping, "rules": rules, "mode": mode,
         "profile": "Strict" if strict else "Migration defaults", "version": VERSION, "partial": partial,
     }

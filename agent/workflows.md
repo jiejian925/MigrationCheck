@@ -12,6 +12,8 @@ Run commands from the source folder using its Python environment. The Windows bu
 
 ## Run offline or file checks
 
+With the [optional MCP server](MCP.md), use `run_offline_checks` for synthetic verification or `compare_exports` for the pair selected at startup. Check `partial` and `difference_unit` before describing a result. Use the following commands for the local CLI.
+
 ```powershell
 .\.venv\Scripts\python.exe -m agent.run offline --report offline-checks.xlsx
 .\.venv\Scripts\python.exe -m agent.run files migration_check\samples\source.csv migration_check\samples\target.csv --report sample-comparison.xlsx

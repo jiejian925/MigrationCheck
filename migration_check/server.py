@@ -2,17 +2,17 @@
 
 import base64
 import csv
-import io
 import json
 import secrets
 from contextlib import ExitStack
-from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request
 
 from .connections import CONNECTION_FIELDS
-from .core import ValidationError, compare
-from .inputs import PLATFORM_TABLES, PLATFORMS, Input, database_input, file_input, request_auth, statement
+from .core import ValidationError
+from .inputs import PLATFORM_TABLES, PLATFORMS, database_input, request_auth, statement
+from .jobs import MAX_FILE_BYTES, compare_exports, compare_scoped, compare_sample
+from .reports import report
 
 MODES = (("ref", "Ref table", "Compare values and frequencies"),
          ("fact", "Fact table", "Compare filtered data and sums"),
@@ -38,77 +38,9 @@ def configuration(form):
     return config
 
 
-def demo_inputs():
-    path = Path(__file__).parent / "samples"
-
-    def load(name):
-        with (path / name).open(encoding="utf-8", newline="") as stream:
-            reader = csv.reader(stream)
-            return Input(next(reader), list(reader))
-
-    return load("source.csv"), load("target.csv")
-
-
-def report(result):
-    from openpyxl import Workbook
-    from openpyxl.cell import WriteOnlyCell
-    from openpyxl.styles import Font, PatternFill
-
-    book = Workbook(write_only=True)
-
-    def sheet(name, labels, rows, widths):
-        tab = book.create_sheet(name)
-        tab.freeze_panes = "A2"
-        for column, width in zip("ABCDE", widths):
-            tab.column_dimensions[column].width = width
-        header = []
-        for label in labels:
-            cell = WriteOnlyCell(tab, label)
-            cell.fill = PatternFill("solid", fgColor="12473D")
-            cell.font = Font(color="FFFFFF", bold=True)
-            header.append(cell)
-        tab.append(header)
-        for row in rows:
-            cells = []
-            for value in row:
-                if isinstance(value, str):
-                    # openpyxl interprets leading '=' as a formula unless the cell type is explicit.
-                    value = "".join(c for c in value if ord(c) >= 32 or c in "\t\n\r")
-                    if len(value) > 32767:
-                        value = value[:32753] + " … [truncated]"
-                    cell = WriteOnlyCell(tab, value)
-                    cell.data_type = "s"
-                    cells.append(cell)
-                else:
-                    cells.append(value)
-            tab.append(cells)
-
-    settings = [["Result", result["status"]], ["Mode", result["mode"]],
-                ["Profile", result["profile"]], ["Rule version", result["version"]],
-                ["Detail coverage", result["detail_note"]]]
-    settings.extend([label, value] for label, value in result["scope"].items())
-    sheet("Run summary", ["Setting", "Value"], settings, [30, 75])
-    if "queries" in result:
-        sheet("Checks", ["Scenario", "Expected", "Actual", "Passed"], result["checks"], [88, 30, 30, 14])
-    else:
-        sheet("Checks", ["Check", "Source", "Target", "Matched", "Absolute difference"],
-              result["checks"], [40, 30, 30, 14, 23])
-    sheet("Differences", ["Check or key", "Value or changed columns", "Source", "Target"],
-          result["details"], [30, 45, 45, 45])
-    sheet("Columns and rules", ["Source column", "Target column", "Override"],
-          ([a, b, json.dumps(result["rules"].get(a, {}))] for a, b in result["columns"].items()),
-          [35, 35, 55])
-    if "queries" in result:
-        sheet("Platform SQL", ["Platform", "Mode", "Filter type", "Side", "Generated query"], result["queries"],
-              [37, 14, 16, 12, 90])
-    content = io.BytesIO()
-    book.save(content)
-    return content.getvalue()
-
-
 def create_app():
     app = Flask(__name__)
-    app.config.update(MAX_CONTENT_LENGTH=48 * 1024 * 1024,
+    app.config.update(MAX_CONTENT_LENGTH=MAX_FILE_BYTES,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"])
     nonce = secrets.token_urlsafe(24)
 
@@ -185,40 +117,25 @@ def create_app():
             config = configuration(form)
             if config["mode"] not in dict((item[0], item[1]) for item in MODES):
                 raise ValidationError("Select a validation mode.")
-            with ExitStack() as stack:
-                if form.get("demo") == "yes":
-                    config = {"mode": "file"}
-                    left, right = demo_inputs()
-                    scope = {"Source": "Built-in source.csv", "Target": "Built-in target.csv"}
-                elif config["mode"] == "file":
-                    scope = {}
-                    sources = []
-                    for side in ("source", "target"):
-                        upload = request.files.get(side + "_file")
-                        if not upload or not upload.filename:
-                            raise ValidationError(f"Choose a {side} file.")
-                        scope[side.title()] = upload.filename
-                        if config[side + "_sheet"]:
-                            scope[side.title() + " worksheet"] = config[side + "_sheet"]
-                        sources.append(stack.enter_context(file_input(
-                            upload, config[side + "_sheet"], config[side + "_delimiter"] or ",")))
-                    left, right = sources
-                else:
-                    scope = {}
-                    for side in ("source", "target"):
-                        scope[side.title()] = PLATFORMS.get(config[side + "_platform"], "")
-                        scope[side.title() + " query"] = statement(config, side)
+            if form.get("demo") == "yes":
+                result = compare_sample()
+            elif config["mode"] == "file":
+                files = []
+                for side in ("source", "target"):
+                    upload = request.files.get(side + "_file")
+                    if not upload or not upload.filename:
+                        raise ValidationError(f"Choose a {side} file.")
+                    files.append((upload.filename, upload.stream))
+                result = compare_exports(files, config)
+            else:
+                scope = {}
+                for side in ("source", "target"):
+                    scope[side.title()] = PLATFORMS.get(config[side + "_platform"], "")
+                    scope[side.title() + " query"] = statement(config, side)
+                with ExitStack() as stack:
                     left = connect(stack, config, "source")
                     right = connect(stack, config, "target")
-                scope["Source time zone"] = config.get("source_zone") or "As supplied"
-                scope["Target time zone"] = config.get("target_zone") or "As supplied"
-                scope["Row budget per side"] = config.get("max_rows") or "200000"
-                if config.get("key") and config["mode"] in ("file", "sql"):
-                    scope["Unique key"] = config["key"]
-                if config["mode"] == "fact":
-                    scope["Absolute measure tolerance"] = config.get("tolerance") or "0"
-                result = compare(left, right, config)
-            result["scope"] = scope
+                    result = compare_scoped(left, right, config, scope)
             result["report"] = base64.b64encode(report(result)).decode("ascii")
             result["details"] = result["details"][:15]
             return jsonify(result)

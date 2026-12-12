@@ -41,12 +41,12 @@ class Input:
 
 
 @contextmanager
-def file_input(upload, sheet=None, delimiter=","):
-    filename = upload.filename.lower()
+def file_input(filename, data, sheet=None, delimiter=","):
+    filename = filename.lower()
     if filename.endswith(".csv"):
         if delimiter not in (",", ";", "\t", "|"):
             raise ValidationError("Select a supported CSV delimiter.")
-        stream = TextIOWrapper(upload.stream, "utf-8-sig", newline="")
+        stream = TextIOWrapper(data, "utf-8-sig", newline="")
         try:
             reader = csv.reader(stream, delimiter=delimiter, strict=True)
             columns = next(reader, [])
@@ -65,7 +65,7 @@ def file_input(upload, sheet=None, delimiter=","):
     elif filename.endswith((".xlsx", ".xlsm")):
         from openpyxl import load_workbook
 
-        book = load_workbook(upload.stream, read_only=True, keep_links=False)
+        book = load_workbook(data, read_only=True, keep_links=False)
         try:
             if sheet and sheet not in book.sheetnames:
                 raise ValidationError(f"Worksheet {sheet!r} is missing. Available sheets: {', '.join(book.sheetnames)}.")
